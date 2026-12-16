@@ -1,0 +1,12 @@
+<!--
+  Decodeur pgaudit, forme minimale.
+  Il ne fait qu'une chose : reconnaitre la ligne d'audit pour que les regles
+  puissent s'y accrocher. L'extraction des champs se fait plus loin, en SQL
+  (voir sql/03-analyse.sql), avec regexp_match.
+
+  Verifie avec /var/ossec/bin/wazuh-logtest sur une ligne reelle :
+  la phase 2 affiche name: 'pgaudit'.
+-->
+<decoder name="pgaudit">
+  <prematch>AUDIT: </prematch>
+</decoder>

@@ -1,0 +1,37 @@
+<!--
+  Regles du TP. Plage 100 000 et au-dela : la plage basse est reservee
+  au jeu de regles livre avec Wazuh.
+
+  Les regles s'accrochent au texte de la ligne, pas a des champs extraits.
+  C'est moins elegant qu'un decodage complet, mais c'est robuste : la ligne
+  pgaudit a une forme stable, et une regle sur texte ne casse pas quand le
+  format varie d'une version a l'autre.
+
+  A tester avant de croire :
+    docker compose exec wazuh.manager /var/ossec/bin/wazuh-logtest
+-->
+<group name="pgaudit,db_audit,">
+
+  <!-- Changement de privilege. Le droit est valide, donc aucune erreur
+       applicative ne le signalera : c'est tout l'interet de la trace. -->
+  <rule id="100310" level="8">
+    <decoded_as>pgaudit</decoded_as>
+    <match>ROLE,GRANT</match>
+    <description>Changement de privilege sur la base (GRANT)</description>
+  </rule>
+
+  <!-- Acces a la table de paie, objet sensible. -->
+  <rule id="100311" level="10">
+    <decoded_as>pgaudit</decoded_as>
+    <match>public.salaires</match>
+    <description>Acces a la table de paie, objet sensible</description>
+  </rule>
+
+  <!-- Export hors de la base : la base voit la commande, pas la destination. -->
+  <rule id="100312" level="12">
+    <decoded_as>pgaudit</decoded_as>
+    <match>TO PROGRAM</match>
+    <description>Export de donnees hors de la base (COPY TO PROGRAM)</description>
+  </rule>
+
+</group>
